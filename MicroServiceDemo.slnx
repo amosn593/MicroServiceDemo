@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
+  <Project Path="BookingAPI/BookingAPI.csproj">
+    <BuildDependency Project="Shared/Shared.csproj" />
+  </Project>
+  <Project Path="NotificationAPI/NotificationAPI.csproj">
+    <BuildDependency Project="Shared/Shared.csproj" />
+  </Project>
+  <Project Path="PaymentAPI/PaymentAPI.csproj">
+    <BuildDependency Project="Shared/Shared.csproj" />
+  </Project>
+  <Project Path="Shared/Shared.csproj" />
+</Solution>
