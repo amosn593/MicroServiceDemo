@@ -16,6 +16,8 @@ public class BookingOutboxMessage
     public string Payload { get; set; } // The event serialized as JSON
     public DateTimeOffset OccurredAt { get; set; }
     public DateTimeOffset? ProcessedAt { get; set; } // When it was processed
+    [Column(TypeName = "nvarchar(100)")]
+    public string? TraceId { get; set; }
 }
 
 public class PaymentOutboxMessage
@@ -28,6 +30,8 @@ public class PaymentOutboxMessage
     public string Payload { get; set; } // The event serialized as JSON
     public DateTimeOffset OccurredAt { get; set; }
     public DateTimeOffset? ProcessedAt { get; set; } // When it was processed
+    [Column(TypeName = "nvarchar(100)")]
+    public string? TraceId { get; set; }
 }
 
 public class NotificationOutboxMessage
@@ -40,4 +44,6 @@ public class NotificationOutboxMessage
     public string Payload { get; set; } // The event serialized as JSON
     public DateTimeOffset OccurredAt { get; set; }
     public DateTimeOffset? ProcessedAt { get; set; } // When it was processed
+    [Column(TypeName = "nvarchar(100)")]
+    public string? TraceId { get; set; }
 }

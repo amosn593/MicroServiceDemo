@@ -1,7 +1,15 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Diagnostics;
+using System.Text.Json;
+using System.Transactions;
+using Azure.Core;
+using BookingAPI.Worker;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Scalar.AspNetCore;
 using Shared;
 using Shared.Data;
+using Shared.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +18,8 @@ builder.Configure("Booking");
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddHostedService<WorkerBooking>();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
         options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -25,28 +35,52 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
 
-app.MapGet("/weatherforecast", () =>
+app.MapPost("/book", async ([FromBody] BookingDto bookingDto, ApplicationDbContext _dbContext, ILogger<Program> _logger) =>
 {
-    var forecast = Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
+    _logger.LogInformation("[Booking] Received booking request: {@request}", JsonSerializer.Serialize(bookingDto));
+    
+    using var Transaction = await _dbContext.Database.BeginTransactionAsync();
+
+    var traceId = Activity.Current?.TraceId.ToString();
+
+    var MessageId = Guid.NewGuid();
+
+    var booking = new Booking
+    {
+        CustomerName = bookingDto.CustomerName,
+        Amount = bookingDto.Amount,
+        Date = DateTimeOffset.UtcNow,
+        IsSuccessful = true,
+        MessageId = MessageId,
+        TraceId = traceId
+    };
+
+    _dbContext.Bookings.Add(booking);
+
+    var outboxMessage = new BookingOutboxMessage
+    {
+        Id = MessageId,
+        Type = EventTypeEnum.BookingCreatedEvent.ToString(),
+        Payload = JsonSerializer.Serialize(booking),
+        OccurredAt = DateTimeOffset.UtcNow,
+        TraceId = traceId
+
+    };
+
+    _dbContext.BookingOutboxMessages.Add(outboxMessage);
+
+    await _dbContext.SaveChangesAsync();
+
+    await Transaction.CommitAsync();
+
+    _logger.LogInformation("[Booking] Booking created: {@NewBooking}", JsonSerializer.Serialize(booking));
+
+    return Results.Ok(booking);
 })
-.WithName("GetWeatherForecast");
+.WithName("AddBooking");
+
+
 
 app.Run();
 
-internal record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}

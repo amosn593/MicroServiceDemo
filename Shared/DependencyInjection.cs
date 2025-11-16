@@ -1,15 +1,14 @@
 ﻿using System.Diagnostics;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using OpenTelemetry;
 using OpenTelemetry.Exporter;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
-using Shared.Data;
+using RabbitMQ.Client;
 
 namespace Shared;
 
@@ -17,10 +16,10 @@ public static class DependencyInjection
 {
     public static IHostApplicationBuilder Configure(this IHostApplicationBuilder builder, string serviceName)
     {
-        builder.Services.AddSingleton(new ActivitySource("Observability.ActivitySource"));
-        
+        builder.Services.AddLogging();
+        builder.Services.AddSingleton(new ActivitySource(serviceName));
 
-        //builder.ConfigureRabbitMq();
+        builder.ConfigureRabbitMq();
         builder.ConfigureHttpClients();
         builder.ConfigureOpenTelemetry(serviceName);
 
@@ -59,14 +58,17 @@ public static class DependencyInjection
             .AddAttributes(new[]
             {
                 new KeyValuePair<string, object>("deployment.environment", environment),
-                new KeyValuePair<string, object>("host.name", Environment.MachineName)
+                new KeyValuePair<string, object>("host.name", Environment.MachineName),
+                new KeyValuePair<string, object>("service.instance.id", Environment.MachineName)
             });
 
         Action<OtlpExporterOptions> otlpExporter = exporterOptions =>
         {
-            exporterOptions.Endpoint = new Uri("http://otel-collector:4317");
+            exporterOptions.Endpoint = new Uri("http://localhost:4317");
             exporterOptions.Protocol = OtlpExportProtocol.Grpc;
         };
+
+        builder.Logging.ClearProviders();
 
         builder.Logging.AddOpenTelemetry(logging =>
         {
@@ -82,13 +84,10 @@ public static class DependencyInjection
                 tracing
                     .SetResourceBuilder(resourceBuilder)
                     .AddSource(serviceName)
-                    .AddAspNetCoreInstrumentation(tracing =>
-                        // Exclude health check requests from tracing
-                        tracing.Filter = context =>
-                            !context.Request.Path.StartsWithSegments("")
-                            && !context.Request.Path.StartsWithSegments(""))
+                    .AddAspNetCoreInstrumentation()
                     .AddHttpClientInstrumentation()
                     .AddSqlClientInstrumentation()
+                    .AddEntityFrameworkCoreInstrumentation()
                     .AddOtlpExporter(otlpExporter);
             })
             .WithMetrics(metrics =>
@@ -99,28 +98,24 @@ public static class DependencyInjection
                     .AddHttpClientInstrumentation()
                     .AddRuntimeInstrumentation()
                     .AddProcessInstrumentation()
-                    .AddMeter("Microsoft.AspNetCore.Hosting")
-                    .AddMeter("Microsoft.AspNetCore.Server.Kestrel")
-                    .AddMeter("System.Net.Http")
-                    .AddMeter("System.Net.NameResolution")
                     .AddOtlpExporter(otlpExporter);
             });
     }
 
-    //private static void ConfigureRabbitMq(this IHostApplicationBuilder builder)
-    //{
-    //    var factory = new ConnectionFactory() { HostName = "rabbitmq" };
-    //    var connection = factory.CreateConnectionAsync().GetAwaiter().GetResult();
-    //    var channel = connection.CreateChannelAsync().GetAwaiter().GetResult();
+    private static void ConfigureRabbitMq(this IHostApplicationBuilder builder)
+    {
+        var factory = new ConnectionFactory() { HostName = "localhost" };
+        var connection = factory.CreateConnectionAsync().GetAwaiter().GetResult();
+        var channel = connection.CreateChannelAsync().GetAwaiter().GetResult();
 
-    //    channel.ExchangeDeclareAsync("ecommerce", ExchangeType.Topic).GetAwaiter().GetResult();
-    //    channel.QueueDeclareAsync("payment", durable: true, exclusive: false, autoDelete: false).GetAwaiter().GetResult();
-    //    channel.QueueBindAsync("payment", "ecommerce", "booking.created").GetAwaiter().GetResult();
-    //    channel.QueueDeclareAsync("email", durable: true, exclusive: false, autoDelete: false).GetAwaiter().GetResult();
-    //    channel.QueueBindAsync("email", "ecommerce", "payment.approved").GetAwaiter().GetResult();
+        channel.ExchangeDeclareAsync("ecommerce", ExchangeType.Topic).GetAwaiter().GetResult();
+        channel.QueueDeclareAsync("payment", durable: true, exclusive: false, autoDelete: false).GetAwaiter().GetResult();
+        channel.QueueBindAsync("payment", "ecommerce", "booking.created").GetAwaiter().GetResult();
+        channel.QueueDeclareAsync("email", durable: true, exclusive: false, autoDelete: false).GetAwaiter().GetResult();
+        channel.QueueBindAsync("email", "ecommerce", "payment.approved").GetAwaiter().GetResult();
 
-    //    builder.Services.AddSingleton(channel);
-    //    builder.Services.AddSingleton<RabbitMqProducer>();
-    //}
+        builder.Services.AddSingleton(channel);
+        builder.Services.AddSingleton<RabbitMqProducer>();
+    }
 
 }

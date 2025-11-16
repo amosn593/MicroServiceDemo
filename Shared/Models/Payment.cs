@@ -21,4 +21,6 @@ public class Payment
     public bool? IsSuccessful { get; set; }
     [Required]
     public Guid MessageId { get; set; }
+    [Column(TypeName = "nvarchar(100)")]
+    public string? TraceId { get; set; }
 }
