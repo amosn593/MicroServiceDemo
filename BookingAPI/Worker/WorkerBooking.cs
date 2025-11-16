@@ -42,14 +42,29 @@ public class WorkerBooking  : BackgroundService
 
             foreach (var message in messages)
             {
+                //Create activity for tracing
+                var context = new ActivityContext(
+                        ActivityTraceId.CreateFromString(message.TraceId),
+                        ActivitySpanId.CreateFromString(message.SpanId),
+                        (ActivityTraceFlags)message.TraceFlags,
+                        isRemote: true
+                    );
+
+                using var activity = activitySource.StartActivity(
+                    $"BookingOutBoxMessage {message.Type}",
+                    ActivityKind.Producer,
+                    context
+                );
+
                 // Deserialize using the type information stored in the message
                 var eventType = Type.GetType(message.Type);
                 var domainEvent = JsonSerializer.Deserialize<Booking>(message.Payload, JsonSerializerOptions.Default);
 
                 try
                 {
-                    await _producer.PublishAsync("ecommerce","booking.created", message);
+                    await _producer.PublishAsync("ecommerce","booking.created", message!.TraceId!, domainEvent);
                     message.ProcessedAt = DateTimeOffset.UtcNow;
+                    _logger.LogInformation("Processed BookingOutbox messageId {@MessageId}", message.Id);
                 }
                 catch (Exception ex)
                 {

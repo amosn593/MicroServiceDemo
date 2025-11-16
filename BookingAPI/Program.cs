@@ -38,11 +38,9 @@ app.UseHttpsRedirection();
 
 app.MapPost("/book", async ([FromBody] BookingDto bookingDto, ApplicationDbContext _dbContext, ILogger<Program> _logger) =>
 {
-    _logger.LogInformation("[Booking] Received booking request: {@request}", JsonSerializer.Serialize(bookingDto));
+    _logger.LogInformation(" Received Booking request: {@request}", JsonSerializer.Serialize(bookingDto));
     
     using var Transaction = await _dbContext.Database.BeginTransactionAsync();
-
-    var traceId = Activity.Current?.TraceId.ToString();
 
     var MessageId = Guid.NewGuid();
 
@@ -53,8 +51,7 @@ app.MapPost("/book", async ([FromBody] BookingDto bookingDto, ApplicationDbConte
         Amount = bookingDto.Amount,
         Date = DateTimeOffset.UtcNow,
         IsSuccessful = true,
-        MessageId = MessageId,
-        TraceId = traceId
+        MessageId = MessageId
     };
 
     _dbContext.Bookings.Add(booking);
@@ -67,7 +64,9 @@ app.MapPost("/book", async ([FromBody] BookingDto bookingDto, ApplicationDbConte
         Type = EventTypeEnum.BookingCreatedEvent.ToString(),
         Payload = JsonSerializer.Serialize(booking),
         OccurredAt = DateTimeOffset.UtcNow,
-        TraceId = traceId
+        TraceId = Activity.Current?.TraceId.ToString(),
+        SpanId = Activity.Current?.SpanId.ToString(),
+        TraceFlags = (byte)Activity.Current?.ActivityTraceFlags
 
     };
 
@@ -77,7 +76,7 @@ app.MapPost("/book", async ([FromBody] BookingDto bookingDto, ApplicationDbConte
 
     await Transaction.CommitAsync();
 
-    _logger.LogInformation("[Booking] Booking created: {@NewBooking}", JsonSerializer.Serialize(booking));
+    _logger.LogInformation(" Booking created: {@NewBooking}", JsonSerializer.Serialize(booking));
 
     return Results.Ok(booking);
 })

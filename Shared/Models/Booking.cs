@@ -21,9 +21,7 @@ public class Booking
     public bool? IsSuccessful { get; set; } = false;
     [Required]
     public Guid MessageId { get; set; }
-    [Column(TypeName = "nvarchar(100)")]
-    public string? TraceId { get; set; }
-
+    
 }
 
 

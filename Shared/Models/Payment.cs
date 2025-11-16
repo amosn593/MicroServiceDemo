@@ -11,6 +11,8 @@ public class Payment
     [Key]
     public Guid Id { get; set; }
     [Required]
+    public Guid BookingId { get; set; }
+    [Required]
     [Range(1, 10000)]
     [Column(TypeName = "decimal(18,2)")]
     public decimal Amount { get; set; }
@@ -21,6 +23,5 @@ public class Payment
     public bool? IsSuccessful { get; set; }
     [Required]
     public Guid MessageId { get; set; }
-    [Column(TypeName = "nvarchar(100)")]
-    public string? TraceId { get; set; }
+    
 }

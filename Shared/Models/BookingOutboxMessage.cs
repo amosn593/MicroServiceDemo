@@ -12,12 +12,15 @@ public class BookingOutboxMessage
     public Guid Id { get; set; }
     [Column(TypeName = "nvarchar(50)")]
     public string Type { get; set; } // e.g., "OrderCreatedEvent"
-    [Column(TypeName = "nvarchar(250)")]
+    [Required]
     public string Payload { get; set; } // The event serialized as JSON
     public DateTimeOffset OccurredAt { get; set; }
     public DateTimeOffset? ProcessedAt { get; set; } // When it was processed
     [Column(TypeName = "nvarchar(100)")]
     public string? TraceId { get; set; }
+    [Column(TypeName = "nvarchar(100)")]
+    public string? SpanId { get; set; }
+    public byte? TraceFlags { get; set; }
 }
 
 public class PaymentOutboxMessage
@@ -26,12 +29,15 @@ public class PaymentOutboxMessage
     public Guid Id { get; set; }
     [Column(TypeName = "nvarchar(50)")]
     public string Type { get; set; } // e.g., "OrderCreatedEvent"
-    [Column(TypeName = "nvarchar(250)")]
+    [Required]
     public string Payload { get; set; } // The event serialized as JSON
     public DateTimeOffset OccurredAt { get; set; }
     public DateTimeOffset? ProcessedAt { get; set; } // When it was processed
     [Column(TypeName = "nvarchar(100)")]
     public string? TraceId { get; set; }
+    [Column(TypeName = "nvarchar(100)")]
+    public string? SpanId { get; set; }
+    public byte? TraceFlags { get; set; }
 }
 
 public class NotificationOutboxMessage
@@ -40,10 +46,13 @@ public class NotificationOutboxMessage
     public Guid Id { get; set; }
     [Column(TypeName = "nvarchar(50)")]
     public string Type { get; set; } // e.g., "OrderCreatedEvent"
-    [Column(TypeName = "nvarchar(250)")]
+    [Required]
     public string Payload { get; set; } // The event serialized as JSON
     public DateTimeOffset OccurredAt { get; set; }
     public DateTimeOffset? ProcessedAt { get; set; } // When it was processed
     [Column(TypeName = "nvarchar(100)")]
     public string? TraceId { get; set; }
+    [Column(TypeName = "nvarchar(100)")]
+    public string? SpanId { get; set; }
+    public byte? TraceFlags { get; set; }
 }

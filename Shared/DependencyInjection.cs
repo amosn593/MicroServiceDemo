@@ -85,6 +85,7 @@ public static class DependencyInjection
                     .AddAspNetCoreInstrumentation()
                     .AddHttpClientInstrumentation()
                     .AddSqlClientInstrumentation()
+                    .AddRabbitMQInstrumentation()
                     .AddEntityFrameworkCoreInstrumentation()
                     .AddOtlpExporter(otlpExporter);
             })

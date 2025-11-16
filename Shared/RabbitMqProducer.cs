@@ -19,10 +19,11 @@ public class RabbitMqProducer
         this.activitySource = activitySource;
     }
 
-    public async Task PublishAsync<T>(string exchange, string routingKey, T message)
+    public async Task PublishAsync<T>(string exchange, string routingKey, string traceId, T message)
     {
         using var activity = activitySource.StartActivity($"Publish {routingKey}", ActivityKind.Producer);
 
+       
         var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message)); // already serialized to JSON
 
         var props = new BasicProperties
@@ -40,10 +41,12 @@ public class RabbitMqProducer
         {
             var context = activity.Context;
             var traceparent = $"00-{context.TraceId}-{context.SpanId}-01";
-            logger.LogWarning($"{traceparent}");
             props.Headers.Add("traceparent", Encoding.UTF8.GetBytes(traceparent));
         }
 
+        
         await _channel.BasicPublishAsync(exchange, routingKey, true, props, body);
+
+        logger.LogInformation("Published message to exchange {@Exchange} with routing key {@RoutingKey}", exchange, routingKey);
     }
 }

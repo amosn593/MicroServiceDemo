@@ -12,8 +12,8 @@ using Shared.Data;
 namespace Shared.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251115192124_Initial")]
-    partial class Initial
+    [Migration("20251116200236_Updated Payment Model")]
+    partial class UpdatedPaymentModel
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -27,11 +27,9 @@ namespace Shared.Migrations
 
             modelBuilder.Entity("Shared.Models.Booking", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
@@ -70,6 +68,15 @@ namespace Shared.Migrations
                     b.Property<DateTimeOffset?>("ProcessedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("SpanId")
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte?>("TraceFlags")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("TraceId")
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("nvarchar(50)");
@@ -81,11 +88,9 @@ namespace Shared.Migrations
 
             modelBuilder.Entity("Shared.Models.Notification", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
@@ -124,6 +129,15 @@ namespace Shared.Migrations
                     b.Property<DateTimeOffset?>("ProcessedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("SpanId")
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte?>("TraceFlags")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("TraceId")
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("nvarchar(50)");
@@ -135,14 +149,15 @@ namespace Shared.Migrations
 
             modelBuilder.Entity("Shared.Models.Payment", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CustomerName")
                         .IsRequired()
@@ -177,6 +192,15 @@ namespace Shared.Migrations
 
                     b.Property<DateTimeOffset?>("ProcessedAt")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("SpanId")
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte?>("TraceFlags")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("TraceId")
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Type")
                         .IsRequired()

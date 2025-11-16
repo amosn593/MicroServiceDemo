@@ -12,8 +12,8 @@ using Shared.Data;
 namespace Shared.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251115210125_Added TraceId")]
-    partial class AddedTraceId
+    [Migration("20251116203050_Set Payload to Max")]
+    partial class SetPayloadtoMax
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -27,11 +27,9 @@ namespace Shared.Migrations
 
             modelBuilder.Entity("Shared.Models.Booking", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
@@ -49,9 +47,6 @@ namespace Shared.Migrations
                     b.Property<Guid>("MessageId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("TraceId")
-                        .HasColumnType("nvarchar(100)");
-
                     b.HasKey("Id");
 
                     b.ToTable("Bookings");
@@ -68,10 +63,16 @@ namespace Shared.Migrations
 
                     b.Property<string>("Payload")
                         .IsRequired()
-                        .HasColumnType("nvarchar(250)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTimeOffset?>("ProcessedAt")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("SpanId")
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte?>("TraceFlags")
+                        .HasColumnType("tinyint");
 
                     b.Property<string>("TraceId")
                         .HasColumnType("nvarchar(100)");
@@ -87,11 +88,9 @@ namespace Shared.Migrations
 
             modelBuilder.Entity("Shared.Models.Notification", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
@@ -109,9 +108,6 @@ namespace Shared.Migrations
                     b.Property<DateTimeOffset>("NotificationDate")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<string>("TraceId")
-                        .HasColumnType("nvarchar(100)");
-
                     b.HasKey("Id");
 
                     b.ToTable("Notifications");
@@ -128,10 +124,16 @@ namespace Shared.Migrations
 
                     b.Property<string>("Payload")
                         .IsRequired()
-                        .HasColumnType("nvarchar(250)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTimeOffset?>("ProcessedAt")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("SpanId")
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte?>("TraceFlags")
+                        .HasColumnType("tinyint");
 
                     b.Property<string>("TraceId")
                         .HasColumnType("nvarchar(100)");
@@ -147,14 +149,15 @@ namespace Shared.Migrations
 
             modelBuilder.Entity("Shared.Models.Payment", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CustomerName")
                         .IsRequired()
@@ -168,9 +171,6 @@ namespace Shared.Migrations
 
                     b.Property<DateTimeOffset>("PaymentDate")
                         .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("TraceId")
-                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -188,10 +188,16 @@ namespace Shared.Migrations
 
                     b.Property<string>("Payload")
                         .IsRequired()
-                        .HasColumnType("nvarchar(250)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTimeOffset?>("ProcessedAt")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("SpanId")
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte?>("TraceFlags")
+                        .HasColumnType("tinyint");
 
                     b.Property<string>("TraceId")
                         .HasColumnType("nvarchar(100)");
