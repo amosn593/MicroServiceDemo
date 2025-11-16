@@ -68,8 +68,6 @@ public static class DependencyInjection
             exporterOptions.Protocol = OtlpExportProtocol.Grpc;
         };
 
-        builder.Logging.ClearProviders();
-
         builder.Logging.AddOpenTelemetry(logging =>
         {
             logging.SetResourceBuilder(resourceBuilder);
@@ -104,7 +102,13 @@ public static class DependencyInjection
 
     private static void ConfigureRabbitMq(this IHostApplicationBuilder builder)
     {
-        var factory = new ConnectionFactory() { HostName = "localhost" };
+        var factory = new ConnectionFactory()
+        {
+            HostName = "localhost",
+            Port = 5672,
+            UserName = "guest",
+            Password = "guest"
+        };
         var connection = factory.CreateConnectionAsync().GetAwaiter().GetResult();
         var channel = connection.CreateChannelAsync().GetAwaiter().GetResult();
 

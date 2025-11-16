@@ -9,7 +9,7 @@ namespace Shared.Models;
 public class Payment
 {
     [Key]
-    public int Id { get; set; }
+    public Guid Id { get; set; }
     [Required]
     [Range(1, 10000)]
     [Column(TypeName = "decimal(18,2)")]

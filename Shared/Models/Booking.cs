@@ -9,7 +9,7 @@ namespace Shared.Models;
 public class Booking
 {
     [Key]
-    public int Id { get; set; }
+    public Guid Id { get; set; }
     [Required]
     [Column(TypeName = "nvarchar(100)")]
     public string CustomerName { get; set; }

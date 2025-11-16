@@ -40,6 +40,7 @@ public class RabbitMqProducer
         {
             var context = activity.Context;
             var traceparent = $"00-{context.TraceId}-{context.SpanId}-01";
+            logger.LogWarning($"{traceparent}");
             props.Headers.Add("traceparent", Encoding.UTF8.GetBytes(traceparent));
         }
 

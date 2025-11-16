@@ -48,6 +48,7 @@ app.MapPost("/book", async ([FromBody] BookingDto bookingDto, ApplicationDbConte
 
     var booking = new Booking
     {
+        Id = Guid.NewGuid(),
         CustomerName = bookingDto.CustomerName,
         Amount = bookingDto.Amount,
         Date = DateTimeOffset.UtcNow,
@@ -57,6 +58,8 @@ app.MapPost("/book", async ([FromBody] BookingDto bookingDto, ApplicationDbConte
     };
 
     _dbContext.Bookings.Add(booking);
+
+    await _dbContext.SaveChangesAsync();
 
     var outboxMessage = new BookingOutboxMessage
     {

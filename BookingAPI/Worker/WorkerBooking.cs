@@ -36,6 +36,7 @@ public class WorkerBooking  : BackgroundService
 
             var messages = await _dbContext.BookingOutboxMessages
                 .Where(m => m.ProcessedAt == null)
+                .OrderBy(m => m.OccurredAt)
                 .Take(10) // Process in batches
                 .ToListAsync(stoppingToken);
 
@@ -43,11 +44,11 @@ public class WorkerBooking  : BackgroundService
             {
                 // Deserialize using the type information stored in the message
                 var eventType = Type.GetType(message.Type);
-                var domainEvent = JsonSerializer.Deserialize<BookingOutboxMessage>(message.Payload, JsonSerializerOptions.Default);
+                var domainEvent = JsonSerializer.Deserialize<Booking>(message.Payload, JsonSerializerOptions.Default);
 
                 try
                 {
-                    await _producer.PublishAsync("ecommerce","booking.created", domainEvent);
+                    await _producer.PublishAsync("ecommerce","booking.created", message);
                     message.ProcessedAt = DateTimeOffset.UtcNow;
                 }
                 catch (Exception ex)
